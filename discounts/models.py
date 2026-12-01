@@ -73,17 +73,17 @@ class Discount(models.Model):
         if self.valid_from and self.valid_until:
             if self.valid_until <= self.valid_from:
                 errors['valid_until'] = (
-                    'پایان اعتبار باید بعد از شروع اعتبار باشد.'
+                    'The end date must be after the start date.'
                 )
 
         if self.discount_type == self.DiscountType.PERCENTAGE:
             if self.value is not None and self.value > 100:
-                errors['value'] = 'درصد تخفیف نمی‌تواند بیشتر از ۱۰۰ باشد.'
+                errors['value'] = 'Percentage discounts cannot exceed 100.'
 
         if self.usage_limit is not None:
             if self.used_count > self.usage_limit:
                 errors['usage_limit'] = (
-                    'محدودیت استفاده نمی‌تواند کمتر از تعداد استفاده‌شده باشد.'
+                    'The usage limit cannot be lower than the number already used.'
                 )
 
         if errors:

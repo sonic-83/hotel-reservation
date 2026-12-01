@@ -1,0 +1,27 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14233e"><meta name="description" content="Discover exceptional stays and book your next journey with Stayora.">
+  <title>{% block title %}Stayora — Find your place to unwind{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">{% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<div class="site-shell">
+<header class="site-header"><div class="container nav-wrap">
+  <a class="brand" href="{% url 'hotels:hotel_list' %}" aria-label="Stayora home"><span class="brand-mark">✳</span><span>stayora</span></a>
+  <nav class="main-nav" aria-label="Main navigation">
+    <a class="nav-link {% if request.resolver_match.namespace == 'hotels' %}is-active{% endif %}" href="{% url 'hotels:hotel_list' %}">Explore stays</a>
+    {% if user.is_authenticated %}<a class="nav-link" href="{% url 'bookings:my_bookings' %}">My bookings</a>{% if user.is_superuser %}<a class="nav-link" href="{% url 'hotels:admin_hotel_requests' %}">Administration</a>{% else %}<a class="nav-link" href="{% url 'hotels:my_hotels' %}">My properties</a>{% endif %}<a class="nav-link" href="{% url 'hotels:hotel_request' %}">List your property</a>{% else %}<a class="nav-link" href="{% url 'accounts:register' %}">List your property</a>{% endif %}
+  </nav>
+  <div class="nav-actions">{% if user.is_authenticated %}<a class="nav-user" href="{% url 'accounts:profile' %}">{{ user.username }}</a><form method="post" action="{% url 'accounts:logout' %}" class="inline-form">{% csrf_token %}<button class="button button-quiet button-small" type="submit">Sign out</button></form>{% else %}<a class="button button-quiet button-small" href="{% url 'accounts:login' %}">Sign in</a><a class="button button-gold button-small" href="{% url 'accounts:register' %}">Create account</a>{% endif %}</div>
+  <button class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" data-menu-toggle><span></span><span></span></button>
+</div><div class="mobile-nav" data-mobile-nav><a href="{% url 'hotels:hotel_list' %}">Explore stays</a>{% if user.is_authenticated %}<a href="{% url 'bookings:my_bookings' %}">My bookings</a><a href="{% url 'accounts:profile' %}">My account</a><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="mobile-signout">Sign out</button></form>{% else %}<a href="{% url 'accounts:login' %}">Sign in</a><a href="{% url 'accounts:register' %}">Create account</a>{% endif %}</div></header>
+{% if messages %}<div class="container message-stack" aria-live="polite">{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+<main id="main-content">{% block content %}{% endblock %}</main>
+<footer class="site-footer"><div class="container footer-main"><div class="footer-brand-block"><a class="brand brand-light" href="{% url 'hotels:hotel_list' %}"><span class="brand-mark">✳</span><span>stayora</span></a><p>Thoughtfully selected stays for journeys worth remembering.</p></div><div class="footer-column"><h3>Discover</h3><a href="{% url 'hotels:hotel_list' %}">Explore stays</a><a href="{% url 'hotels:hotel_request' %}">List your property</a></div><div class="footer-column"><h3>Your account</h3>{% if user.is_authenticated %}<a href="{% url 'bookings:my_bookings' %}">My bookings</a><a href="{% url 'accounts:profile' %}">Profile</a>{% else %}<a href="{% url 'accounts:login' %}">Sign in</a><a href="{% url 'accounts:register' %}">Create account</a>{% endif %}</div><div class="footer-note"><span class="footer-spark">✧</span><p>Make room for<br><strong>something wonderful.</strong></p></div></div><div class="container footer-bottom"><span>© {% now "Y" %} Stayora. All rights reserved.</span><span>Made for meaningful journeys.</span></div></footer>
+</div><script src="{% static 'js/site.js' %}" defer></script>{% block extra_js %}{% endblock %}
+</body></html>

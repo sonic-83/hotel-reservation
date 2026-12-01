@@ -22,6 +22,9 @@ class Hotel(models.Model):
         verbose_name='توضیحات'
     )
 
+    image_url = models.URLField(blank=True, verbose_name='آدرس تصویر هتل', help_text='Optional HTTPS image URL used on the public hotel pages.')
+    cover_image = models.ImageField(upload_to='hotels/covers/', blank=True, null=True, verbose_name='Cover image')
+
     created_at = models.DateTimeField(
         auto_now_add=True,
         verbose_name='تاریخ ثبت'
@@ -140,3 +143,18 @@ class HotelRegistrationRequest(models.Model):
 
     def __str__(self):
         return f'{self.name} - {self.city}'
+
+class HotelImage(models.Model):
+    hotel = models.ForeignKey(Hotel, on_delete=models.CASCADE, related_name='gallery_images')
+    image = models.ImageField(upload_to='hotels/gallery/')
+    caption = models.CharField(max_length=160, blank=True)
+    sort_order = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['sort_order', '-created_at']
+        verbose_name = 'Hotel gallery image'
+        verbose_name_plural = 'Hotel gallery images'
+
+    def __str__(self):
+        return f'{self.hotel.name} — image {self.pk}'
